@@ -6,7 +6,10 @@
   <strong>macOS 14+</strong>　·　Swift 原生　·　Markdown　·　离线可用
 </p>
 <p align="center">
-  <a href="#start">从源码安装</a>　 /　 <a href="#write">写第一张便签</a>　 /　 <a href="#widget">桌面小组件</a>　 /　 <a href="Docs/Guide.md">使用手册</a>　 /　 <a href="Docs/Development.md">开发指南</a>
+  <a href="https://github.com/kairenchen123/DeskNote-for-Mac/releases/latest/download/DeskNote.dmg"><strong>↓ 下载 DeskNote.dmg</strong></a>　 ·　 <a href="https://github.com/kairenchen123/DeskNote-for-Mac/releases/latest">版本说明与校验值</a>
+</p>
+<p align="center">
+  <a href="#install">安装指南</a>　 /　 <a href="#start">从源码构建</a>　 /　 <a href="#write">写第一张便签</a>　 /　 <a href="#widget">桌面小组件</a>　 /　 <a href="Docs/Guide.md">使用手册</a>　 /　 <a href="Docs/Development.md">开发指南</a>
 </p>
 
 # DeskNote for Mac
@@ -19,9 +22,38 @@ DeskNote 是一款常驻 Mac 菜单栏的便签应用。点一下便签就能写
 | :-- | :-- | :-- |
 | 把购物清单留在桌角。打开其他窗口时，它安静地待在后面。 | 点一下图钉，让采访提纲或参考资料留在手边，边看边写。 | 用完就归档。想找回那句话，按 `⌘ F` 搜标题或正文。 |
 
+<a id="install"></a>
+
+## 安装到 Mac
+
+**[下载最新版 DeskNote.dmg](https://github.com/kairenchen123/DeskNote-for-Mac/releases/latest/download/DeskNote.dmg)** · macOS 14 及以上 · Apple 芯片与 Intel 通用
+
+1. 打开下载的 `DeskNote.dmg`，把 **DeskNote** 拖到 **Applications（应用程序）**。升级前先退出旧版。
+2. 推出磁盘映像，从「应用程序」打开 DeskNote。屏幕右上角的便签图标就是菜单入口。
+3. 按 <kbd>⌥</kbd> <kbd>⌘</kbd> <kbd>N</kbd> 新建第一张便签。
+
+**登录时自动启动、恢复上次可见的便签和全局快捷键**默认开启，都可以在菜单栏关闭。首次注册登录项时，macOS 可能需要你在系统设置中允许。
+
+> **首次打开时的安全提示**
+>
+> 当前安装包使用 ad hoc 临时签名，未使用 Developer ID 签名，也未经过 Apple 公证。macOS 可能阻止打开。请先核对下载来源和校验值，阅读 [Apple 的安全说明](https://support.apple.com/zh-cn/102445)。如果无法确认文件安全，请勿打开。
+
+<details>
+<summary>如何核对安装包的 SHA-256？</summary>
+
+从[同一版本的发布页](https://github.com/kairenchen123/DeskNote-for-Mac/releases/latest)下载 `DeskNote.dmg.sha256`，将它与 `DeskNote.dmg` 放在同一目录。在该目录打开终端执行以下命令。
+
+```sh
+shasum -a 256 -c DeskNote.dmg.sha256
+```
+
+看到 `DeskNote.dmg: OK` 表示文件与该版本提供的校验值一致。若不一致，请停止安装。
+
+</details>
+
 <a id="start"></a>
 
-## 从源码安装
+## 从源码构建
 
 准备一台运行 macOS 14 或更新版本的 Mac，安装带有 Swift 5.10+ 和 macOS SDK 的 Xcode 或 Command Line Tools。项目没有第三方依赖。
 
@@ -32,9 +64,7 @@ cd DeskNote-for-Mac
 open DeskNote.app
 ```
 
-运行后在屏幕右上角找到便签图标。**登录时自动启动、恢复上次可见的便签和全局快捷键**默认开启，都可以从这里关闭。首次注册登录项时，macOS 可能需要你在系统设置中允许。
-
-> 仓库提供源码。构建脚本会在本机编译并签名应用和小组件，生成的应用未经 Apple 发行公证。重新构建前请先退出旧版。
+脚本按当前 Mac 的架构编译并签名应用和小组件。重新构建前请先退出旧版。通用安装包的构建方式见[开发指南](Docs/Development.md#dmg)。
 
 <a id="write"></a>
 
