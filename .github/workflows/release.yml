@@ -1,0 +1,46 @@
+name: Publish DeskNote DMG
+
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+permissions:
+  contents: write
+
+jobs:
+  release:
+    runs-on: macos-15
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - name: Run model and storage tests
+        run: ./test.command
+      - name: Build and verify the universal disk image
+        run: ./Scripts/package-dmg.sh "$GITHUB_REF_NAME"
+      - name: Publish the tagged version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cd dist
+          shasum -a 256 -c DeskNote.dmg.sha256
+          cat > notes.md <<'NOTES'
+          **macOS 14+ · Apple 芯片与 Intel 通用**
+
+          下载下方的 **DeskNote.dmg**，打开磁盘映像，把 DeskNote 拖到 Applications，再从「应用程序」启动。升级时请先退出正在运行的旧版。
+
+          - 按 ⌥⌘N 新建桌面便签，支持 Markdown、待办清单、六种纸色和置顶。
+          - 菜单栏可调整登录启动、桌面恢复和快捷键。首次启动默认尝试注册登录项。
+          - 内含 WidgetKit 扩展。小组件在系统图库中的可用性取决于 macOS 的注册情况。
+
+          此版本使用 ad hoc 临时签名，未使用 Developer ID 签名，也未经过 Apple 公证。首次打开时 macOS 可能阻止运行。请先确认来源并核对校验值，参阅 [Apple 的安全说明](https://support.apple.com/zh-cn/102445)。也可以下载源代码自行构建。
+
+          **SHA-256**（DeskNote.dmg）
+          NOTES
+          echo >> notes.md
+          echo "    $(cut -d ' ' -f 1 DeskNote.dmg.sha256)" >> notes.md
+          gh release create "$GITHUB_REF_NAME" DeskNote.dmg DeskNote.dmg.sha256 \
+            --repo "$GITHUB_REPOSITORY" --verify-tag \
+            --title "DeskNote $GITHUB_REF_NAME · Mac 桌面便签" --notes-file notes.md

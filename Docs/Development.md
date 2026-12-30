@@ -38,6 +38,14 @@ open DeskNote.app
 
 更新已运行的版本前请先退出 DeskNote。只想检查构建时，可以使用 `./build.command --stage`，产物位于 `.build/packaged/DeskNote.app`，不会覆盖根目录中的应用。
 
+<a id="dmg"></a>
+
+## 构建通用 DMG
+
+在仓库根目录执行 `./Scripts/package-dmg.sh`。需要能同时编译 arm64 和 x86_64 的 macOS SDK。脚本独立构建主程序与扩展，合并架构并临时签名。输出目录为 `dist/`，包含 `DeskNote.dmg` 和 `DeskNote.dmg.sha256`，不会替换开发中的应用。
+
+发布前确认主程序和扩展的版本号、构建号与最低系统版本一致。推送形如 `v0.2.2` 的版本标签会触发 [GitHub Actions](../.github/workflows/release.yml) 运行测试、构建通用安装包并创建同名 Release。标签必须与应用版本匹配。发布使用仓库自带的临时令牌，无需在项目中配置个人令牌。下载链接依赖固定的附件名 `DeskNote.dmg`。
+
 ## 验证
 
 | 命令 | 范围 |
