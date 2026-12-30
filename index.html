@@ -1,0 +1,124 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#fcf9f2">
+  <title>DeskNote for Mac · 把灵感，贴在桌面上。</title>
+  <meta name="description" content="为 Mac 设计的原生桌面便签。随手记下灵感，用 Markdown 写作，勾选待办，离线保存。支持 Apple 芯片与 Intel。">
+  <meta property="og:title" content="DeskNote for Mac · 把灵感，贴在桌面上。">
+  <meta property="og:description" content="一张可以直接写在桌面上的 Mac 便签。支持 Markdown、待办清单和六种纸色。">
+  <meta property="og:image" content="https://raw.githubusercontent.com/kairenchen123/DeskNote-for-Mac/main/Docs/Assets/cover.png">
+  <link rel="icon" href="assets/icon.png">
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+<svg class="symbols" xmlns="http://www.w3.org/2000/svg" aria-hidden="true">
+  <symbol id="github" viewBox="0 0 24 24"><path stroke="none" fill="currentColor" d="M12 .8A11.5 11.5 0 0 0 8.36 23.2c.58.1.79-.25.79-.55v-2.24c-3.21.7-3.88-1.37-3.88-1.37-.52-1.34-1.28-1.7-1.28-1.7-1.04-.72.08-.71.08-.71 1.16.08 1.77 1.19 1.77 1.19 1.02 1.77 2.69 1.26 3.35.97.1-.75.4-1.25.73-1.54-2.56-.29-5.25-1.28-5.25-5.7 0-1.26.45-2.29 1.19-3.1-.12-.29-.52-1.46.11-3.05 0 0 .97-.31 3.16 1.18a10.96 10.96 0 0 1 5.76 0c2.19-1.49 3.16-1.18 3.16-1.18.63 1.59.23 2.76.11 3.05.74.81 1.19 1.84 1.19 3.1 0 4.43-2.7 5.4-5.27 5.69.42.36.79 1.06.79 2.14v3.27c0 .3.21.66.79.55A11.5 11.5 0 0 0 12 .8Z"/></symbol>
+  <symbol id="apple" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M16.9 1c.2 1.4-.5 2.8-1.3 3.8-.9 1-2.3 1.8-3.7 1.7-.2-1.4.5-2.9 1.4-3.9.8-.9 2.4-1.6 3.6-1.6ZM21 17.1c-.5 1.3-.7 1.9-1.4 3-1 1.5-2.3 3.3-3.9 3.3-1.4 0-1.8-.9-3.7-.9-1.8 0-2.4.9-3.8.9-1.5 0-2.7-1.6-3.7-3.1C1.7 16.1 1.3 11.2 3.1 8.5 4.3 6.8 6 5.9 7.7 5.9c1.7 0 2.8 1 4.2 1 1.3 0 2.2-1 4.2-1 1.5 0 3.2.8 4.4 2.4-3.9 2.1-3.4 7.6.5 8.8Z"/></symbol>
+  <symbol id="external" viewBox="0 0 24 24"><path d="M5 19 19 5M6 5h13v13"/></symbol>
+  <symbol id="arrow" viewBox="0 0 24 24"><path d="M3 12h17m-7-7 7 7-7 7"/></symbol>
+  <symbol id="moon" viewBox="0 0 24 24"><path d="M21 14a9.5 9.5 0 0 1-11-11 9.4 9.4 0 1 0 11 11Z"/></symbol>
+  <symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M4 20l1.5-1.5m13-13L20 4"/></symbol>
+  <symbol id="tick" viewBox="0 0 24 24"><path d="m5 12 4 4 10-10" stroke-width="3"/></symbol>
+</svg>
+<a href="#main" class="skip">跳到正文</a>
+<div class="hero" id="top">
+  <header class="wrap">
+    <a class="logo" href="#top"><img src="assets/icon.png" width="48" height="48" alt="">DeskNote</a>
+    <nav id="nav" aria-label="站内导航">
+      <a href="#features">功能亮点</a><a href="#keys">快捷键</a><a href="#faq">常见问题</a>
+    </nav>
+    <div class="links">
+      <button type="button" id="theme" aria-label="切换到深色模式"><svg aria-hidden="true"><use href="#moon"/></svg></button>
+      <a class="github" href="https://github.com/kairenchen123/DeskNote-for-Mac"><svg aria-hidden="true"><use href="#github"/></svg>GitHub <svg class="small" aria-hidden="true"><use href="#external"/></svg></a>
+      <button type="button" id="menu" aria-label="导航菜单" aria-controls="nav" aria-expanded="false"><svg aria-hidden="true" viewBox="0 0 24 24"><path d="M3 8h18M3 16h18"/></svg></button>
+    </div>
+  </header>
+  <main class="intro wrap" id="main">
+    <div class="copy">
+      <h1>把灵感，<br>贴在<span>桌面<svg viewBox="0 0 176 22" preserveAspectRatio="none" aria-hidden="true"><path d="M4 16Q58 1 171 9Q105 7 19 19" stroke="currentColor" stroke-width="6" fill="none"/></svg></span>上。</h1>
+      <p>Mac 原生便签，支持 Markdown 和待办清单。<br class="wide">点开就写，自动保存在本地。</p>
+      <div class="actions">
+        <a class="download" href="https://github.com/kairenchen123/DeskNote-for-Mac/releases/latest/download/DeskNote.dmg"><svg aria-hidden="true"><use href="#apple"/></svg>下载 Mac 版</a>
+        <a class="guide" href="#install">安装指南 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
+      </div>
+      <div class="meta"><a href="https://github.com/kairenchen123/DeskNote-for-Mac/releases/tag/v0.2.2">v0.2.2</a><b>·</b> macOS 14+ <b>·</b> Apple 芯片与 Intel</div>
+    </div>
+    <section class="demo" aria-label="可编辑的示例便签，内容仅在当前页面有效">
+      <div class="postcard" aria-hidden="true">
+        <img width="500" height="480" src="assets/trip.webp" alt="">
+        <div>Weekend trip<svg viewBox="0 0 42 35"><path d="M20 31C8 24-5 9 5 5c6-3 13 6 14 12C25-1 39-3 39 8c0 8-12 18-19 23Z"/></svg></div>
+      </div>
+      <div class="note" data-color="0">
+        <svg class="rays" viewBox="0 0 63 63" aria-hidden="true"><path d="M42 33 22 12m28 13L48 3M31 45 6 41"/></svg>
+        <div class="grip" aria-hidden="true"></div>
+        <h2>周末出逃计划</h2>
+        <div id="tasks"></div>
+        <div class="note-bottom">
+          <div id="papers" role="group" aria-label="便签纸色"></div>
+          <output id="count" aria-label="完成进度" aria-live="polite"></output>
+        </div>
+      </div>
+      <div class="hint" aria-hidden="true"><svg viewBox="0 0 90 64"><path d="M85 56C62 58 36 44 43 30c8-14 23 7 4 12C33 46 13 33 9 9m-6 15L8 7q6 5 15 9"/></svg>试试换个颜色</div>
+    </section>
+  </main>
+  <div class="landscape" aria-hidden="true">
+    <svg class="birds" viewBox="0 0 135 66"><path d="M39 24q12-2 19 7 4-11 17-13M84 44q7-2 12 4 3-7 11-8M5 49q6 0 11 6 4-7 11-7"/></svg>
+  </div>
+</div>
+<section class="section wrap" id="features">
+  <h2>一张便签，刚好够用。</h2>
+  <div class="features">
+    <article>
+      <div class="mini writing" aria-hidden="true">
+        <div class="sheet"><strong>海边散步</strong><span>日落前，去看一看灯塔。</span><span class="typing">/</span></div>
+        <div class="tools"><b>H₁</b><b>B</b><s>S</s><b>☷</b><b>☑</b></div>
+      </div>
+      <h3>像写文档一样顺手</h3>
+      <p>行首输入 <kbd>/</kbd> 选择标题、列表或待办。选中文字就能加粗，拖动手柄就能调整段落顺序。</p>
+    </article>
+    <article>
+      <div class="mini desktop" aria-hidden="true">
+        <div class="window"><i></i><i></i><i></i></div>
+        <div class="pinned">旅行清单<svg viewBox="0 0 24 24"><path d="m14 3 7 7-3 1-4 5v4L4 10h4l5-4 1-3ZM9 15l-6 6"/></svg><span></span><span></span></div>
+      </div>
+      <h3>贴在桌面，或留在眼前</h3>
+      <p>让购物清单留在桌角。查资料时，点一下图钉把便签置顶，就能边看边写。</p>
+    </article>
+    <article>
+      <div class="mini local" aria-hidden="true">
+        <div class="folder"><i></i><i></i><i></i><div><svg viewBox="0 0 24 24"><rect x="5" y="10" width="14" height="11" rx="3"/><path d="M8 10V7a4 4 0 0 1 8 0v3m-4 5v2"/></svg></div></div>
+      </div>
+      <h3>记录留在你的 Mac 上</h3>
+      <p>无需账号，断网也能用。便签自动保存在本机，随时可以导入或导出 Markdown 文件。</p>
+    </article>
+  </div>
+</section>
+<section class="wrap split" id="keys">
+  <div><h2>手不离键盘。</h2><p>DeskNote 运行时，在任意应用按下<br>⌥ ⌘ N，就能新建一张便签。</p>
+    <a class="guide" href="https://github.com/kairenchen123/DeskNote-for-Mac/blob/main/Docs/Guide.md">打开使用手册 <svg aria-hidden="true"><use href="#external"/></svg></a>
+  </div>
+  <dl>
+    <div><dt>全局新建便签</dt><dd><kbd>⌥</kbd><kbd>⌘</kbd><kbd>N</kbd></dd></div>
+    <div><dt>创建或勾选待办</dt><dd><kbd>⌘</kbd><kbd>↩</kbd></dd></div>
+    <div><dt>搜索与归档</dt><dd><kbd>⌘</kbd><kbd>F</kbd></dd></div>
+    <div><dt>隐藏当前便签</dt><dd><kbd>⌘</kbd><kbd>W</kbd></dd></div>
+  </dl>
+</section>
+<section class="wrap split" id="faq">
+  <div><h2>常见问题</h2><a class="guide" href="https://github.com/kairenchen123/DeskNote-for-Mac/issues">反馈问题 <svg aria-hidden="true"><use href="#external"/></svg></a></div>
+  <div>
+    <details id="install"><summary>怎么下载和安装 DeskNote？</summary>
+      <p>支持 macOS 14 及以上版本的 Apple 芯片和 Intel Mac。打开 <a href="https://github.com/kairenchen123/DeskNote-for-Mac/releases/latest/download/DeskNote.dmg">DeskNote.dmg</a>，将 DeskNote 拖入「应用程序」。推出磁盘映像，再从「应用程序」启动。更新前请先退出旧版。</p>
+      <p>当前版本使用临时签名，未经 Apple 公证，首次打开可能受阻。请先确认来源并核对<a href="https://github.com/kairenchen123/DeskNote-for-Mac/releases/latest">发布页的 SHA-256</a>，参阅 <a href="https://support.apple.com/zh-cn/102445">Apple 安全说明</a>。无法确认安全时请勿打开。</p>
+    </details>
+    <details><summary>能直接在桌面小组件上打字吗？</summary><p>选择「贴在桌面」的便签，就可以直接输入。系统小组件用于预览，点击正文会回到 DeskNote 编辑。运行一次应用后，在桌面右键选择「编辑小组件」，搜索 DeskNote。<a href="https://github.com/kairenchen123/DeskNote-for-Mac/blob/main/Docs/Development.md#widget-check">找不到小组件？</a></p></details>
+    <details><summary>重启后，便签还在原来的位置吗？</summary><p>默认会恢复上次可见的便签、位置和尺寸。首次启动会尝试注册登录项。可以在菜单栏分别关闭「登录时自动启动」和「启动时恢复桌面便签」。</p></details>
+    <details><summary>我的便签存在哪里？</summary><p>应用将便签以明文保存在 <code>~/Library/Application Support/DeskNote/</code>，不提供云同步，请勿存放密码。这个网页上的示例只用于体验，输入内容不会上传，刷新页面就会重置。</p></details>
+  </div>
+</section>
+<footer class="wrap"><a href="#top" class="logo"><img width="36" height="36" src="assets/icon.png" alt="">DeskNote</a><a href="https://github.com/kairenchen123/DeskNote-for-Mac/releases">版本记录</a><a href="https://github.com/kairenchen123/DeskNote-for-Mac">GitHub ↗</a><a href="#top">回到顶部 ↑</a></footer>
+</body>
+</html>
