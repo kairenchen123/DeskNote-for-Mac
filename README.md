@@ -6,7 +6,7 @@
   <strong>macOS 14+</strong>　·　Swift 原生　·　Markdown　·　离线可用
 </p>
 <p align="center">
-  <a href="https://github.com/kairenchen123/DeskNote-for-Mac/releases/latest/download/DeskNote.dmg"><strong>↓ 下载 DeskNote.dmg</strong></a>　 ·　 <a href="https://github.com/kairenchen123/DeskNote-for-Mac/releases/latest">版本说明与校验值</a>
+  <a href="https://kairenchen123.github.io/DeskNote-for-Mac/"><strong>访问官网 · 试用便签</strong></a>　 ·　 <a href="https://github.com/kairenchen123/DeskNote-for-Mac/releases/latest/download/DeskNote.dmg"><strong>↓ 下载 DeskNote.dmg</strong></a>　 ·　 <a href="https://github.com/kairenchen123/DeskNote-for-Mac/releases/latest">版本说明与校验值</a>
 </p>
 <p align="center">
   <a href="#install">安装指南</a>　 /　 <a href="#start">从源码构建</a>　 /　 <a href="#write">写第一张便签</a>　 /　 <a href="#widget">桌面小组件</a>　 /　 <a href="Docs/Guide.md">使用手册</a>　 /　 <a href="Docs/Development.md">开发指南</a>

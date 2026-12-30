@@ -19,6 +19,7 @@ DeskNote-for-Mac/
 ├── Resources/                主应用图标和 Info.plist
 ├── Scripts/                  图标生成、扩展构建和专项测试
 ├── Tests/                    应用、全屏切换和小组件测试
+├── Website/                  官网静态页面和插画
 ├── Docs/                     使用手册、开发指南和示例图片
 ├── build.command             编译、嵌入扩展并签名
 └── test.command              本地检查入口
@@ -70,6 +71,17 @@ pluginkit -m -A -D -vv -i local.desknote.mac.widget
 接着在桌面「编辑小组件」中搜索 DeskNote。添加组件后，选一张示例便签，依次检查预览、点击正文、勾选待办和取消展示。可以通过菜单栏「桌面小组件 → 刷新小组件」请求刷新。扩展注册成功只能证明系统识别了扩展，图库可见性和桌面交互需要分别确认。
 
 扩展开启 App Sandbox，通过只读文件例外读取 `~/Library/Application Support/DeskNote/Widget/`。主程序将手动选中的一张便签写成有限行预览。涉及复选框的 URL 带有预览版本，主程序会核对最新内容，避免更新错误的行。
+
+## 更新官网
+
+[官网](https://kairenchen123.github.io/DeskNote-for-Mac/)的 HTML、CSS、JavaScript 和插画都在 `Website/`。直接打开 `Website/index.html` 可以离线预览。资源使用相对路径，无需安装依赖。发布新版应用时，记得更新页面中的版本号和对应的版本说明链接。下载入口会跟随最新的 Release。
+
+在 `main` 提交网页修改后，从仓库根目录执行以下命令，同步静态文件到 GitHub Pages 的 `gh-pages` 分支。请保留 `.nojekyll`。
+
+```sh
+git push origin main
+git subtree push --prefix Website origin gh-pages
+```
 
 ## 提交前检查
 
