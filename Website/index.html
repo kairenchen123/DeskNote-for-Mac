@@ -41,10 +41,10 @@
       <h1>把灵感，<br>贴在<span>桌面<svg viewBox="0 0 176 22" preserveAspectRatio="none" aria-hidden="true"><path d="M4 16Q58 1 171 9Q105 7 19 19" stroke="currentColor" stroke-width="6" fill="none"/></svg></span>上。</h1>
       <p>Mac 原生便签，支持 Markdown 和待办清单。<br class="wide">点开就写，自动保存在本地。</p>
       <div class="actions">
-        <a class="download" href="https://github.com/kairenchen123/DeskNote-for-Mac/releases/latest/download/DeskNote.dmg"><svg aria-hidden="true"><use href="#apple"/></svg>下载 Mac 版</a>
+        <a class="download" href="https://github.com/kairenchen123/DeskNote-for-Mac/releases/download/v0.2.5/DeskNote.dmg"><svg aria-hidden="true"><use href="#apple"/></svg>下载 Mac 版</a>
         <a class="guide" href="#install">安装指南 <svg aria-hidden="true"><use href="#arrow"/></svg></a>
       </div>
-      <div class="meta"><a href="https://github.com/kairenchen123/DeskNote-for-Mac/releases/tag/v0.2.2">v0.2.2</a><b>·</b> macOS 14+ <b>·</b> Apple 芯片与 Intel</div>
+      <div class="meta"><a href="https://github.com/kairenchen123/DeskNote-for-Mac/releases/tag/v0.2.5">v0.2.5</a><b>·</b> macOS 14+ <b>·</b> Apple 芯片与 Intel</div>
     </div>
     <section class="demo" aria-label="可编辑的示例便签，内容仅在当前页面有效">
       <div class="postcard" aria-hidden="true">
@@ -85,7 +85,7 @@
         <div class="pinned">旅行清单<svg viewBox="0 0 24 24"><path d="m14 3 7 7-3 1-4 5v4L4 10h4l5-4 1-3ZM9 15l-6 6"/></svg><span></span><span></span></div>
       </div>
       <h3>贴在桌面，或留在眼前</h3>
-      <p>让购物清单留在桌角。查资料时，点一下图钉把便签置顶，就能边看边写。</p>
+      <p>便签默认留在当前桌面，也可在菜单栏选择「在所有桌面显示」。点一下图钉，边看资料边写。</p>
     </article>
     <article>
       <div class="mini local" aria-hidden="true">
@@ -111,9 +111,10 @@
   <div><h2>常见问题</h2><a class="guide" href="https://github.com/kairenchen123/DeskNote-for-Mac/issues">反馈问题 <svg aria-hidden="true"><use href="#external"/></svg></a></div>
   <div>
     <details id="install"><summary>怎么下载和安装 DeskNote？</summary>
-      <p>支持 macOS 14 及以上版本的 Apple 芯片和 Intel Mac。打开 <a href="https://github.com/kairenchen123/DeskNote-for-Mac/releases/latest/download/DeskNote.dmg">DeskNote.dmg</a>，将 DeskNote 拖入「应用程序」。推出磁盘映像，再从「应用程序」启动。更新前请先退出旧版。</p>
-      <p>当前版本使用临时签名，未经 Apple 公证，首次打开可能受阻。请先确认来源并核对<a href="https://github.com/kairenchen123/DeskNote-for-Mac/releases/latest">发布页的 SHA-256</a>，参阅 <a href="https://support.apple.com/zh-cn/102445">Apple 安全说明</a>。无法确认安全时请勿打开。</p>
+      <p>支持 macOS 14 及以上版本的 Apple 芯片和 Intel Mac。打开 <a href="https://github.com/kairenchen123/DeskNote-for-Mac/releases/download/v0.2.5/DeskNote.dmg">DeskNote.dmg（v0.2.5）</a>，将 DeskNote 拖入「应用程序」。推出磁盘映像，再从「应用程序」启动。更新前请先退出旧版。</p>
+      <p>当前版本使用临时签名，未经 Apple 公证，首次打开可能受阻。请先确认来源并核对<a href="https://github.com/kairenchen123/DeskNote-for-Mac/releases/tag/v0.2.5">发布页的 SHA-256</a>，参阅 <a href="https://support.apple.com/zh-cn/102445">Apple 安全说明</a>。无法确认安全时请勿打开。</p>
     </details>
+    <details><summary>勾选后消失的待办，在哪里找？</summary><p>在 Mac 便签里，勾选 3 秒后，整条待办会淡出。点右下角的完成进度就能展开已完成事项，取消勾选即可恢复。导出 Markdown 时也会保留这些内容。</p></details>
     <details><summary>能直接在桌面小组件上打字吗？</summary><p>选择「贴在桌面」的便签，就可以直接输入。系统小组件用于预览，点击正文会回到 DeskNote 编辑。运行一次应用后，在桌面右键选择「编辑小组件」，搜索 DeskNote。<a href="https://github.com/kairenchen123/DeskNote-for-Mac/blob/main/Docs/Development.md#widget-check">找不到小组件？</a></p></details>
     <details><summary>重启后，便签还在原来的位置吗？</summary><p>默认会恢复上次可见的便签、位置和尺寸。首次启动会尝试注册登录项。可以在菜单栏分别关闭「登录时自动启动」和「启动时恢复桌面便签」。</p></details>
     <details><summary>我的便签存在哪里？</summary><p>应用将便签以明文保存在 <code>~/Library/Application Support/DeskNote/</code>，不提供云同步，请勿存放密码。这个网页上的示例只用于体验，输入内容不会上传，刷新页面就会重置。</p></details>

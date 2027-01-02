@@ -151,14 +151,43 @@ if CommandLine.arguments.contains("--ui") {
     let editor = c.editor
     check(!sample.pinned && w.level == NoteWindow.desktopLevel && w.level.rawValue < NSWindow.Level.normal.rawValue, "新便签默认贴在桌面")
     let desktopBehavior = w.collectionBehavior
-    check(desktopBehavior.isSuperset(of: [.canJoinAllSpaces, .stationary, .canJoinAllApplications, .fullScreenAuxiliary]),
-          "桌面便签保持跨空间显示资格")
+    check(settings.desktopScope == .current && desktopBehavior == [.managed, .ignoresCycle],
+          "升级和首次启动默认仅在当前桌面显示")
     check(w.animationBehavior == .none && !w.hidesOnDeactivate, "禁止自动出入动画和失活隐藏")
     let focus = Notification(name: NSWindow.didBecomeKeyNotification, object: w)
     let blur = Notification(name: NSWindow.didResignKeyNotification, object: w)
     c.show(edit: false)
     let windowNumber = w.windowNumber
     let savedFrame = w.frame
+    let desktopMenu = NSMenu()
+    settings.appendDesktopItems(to: desktopMenu)
+    check(desktopMenu.items.map(\.title) == ["仅在当前桌面显示", "在所有桌面显示"] &&
+          desktopMenu.items.map(\.state) == [.on, .off], "两项桌面范围默认只勾选第一项")
+    let hiddenWindow = NoteController(note: hidden, origin: .zero)
+    var changes = 0
+    settings.onDesktopScopeChange = { scope in
+        changes += 1
+        c.desktopScope = scope
+        hiddenWindow.desktopScope = scope
+    }
+    let allBehavior: NSWindow.CollectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle,
+                                                     .canJoinAllApplications, .fullScreenAuxiliary]
+    desktopMenu.performActionForItem(at: 1)
+    desktopMenu.performActionForItem(at: 1)
+    check(changes == 1 && w.collectionBehavior == allBehavior && desktopMenu.items.map(\.state) == [.off, .on],
+          "所有桌面即时生效，重复选中不重复应用")
+    check(hidden.hidden && !hiddenWindow.window!.isVisible && hiddenWindow.window!.collectionBehavior == allBehavior,
+          "隐藏便签更新范围但不会弹出")
+    let restoredSettings = LaunchSettings(quick: hotkey, defaults: defaults, service: login)
+    let restoredMenu = NSMenu()
+    restoredSettings.appendDesktopItems(to: restoredMenu)
+    let restoredWindow = NoteController(note: Note(), origin: .zero, desktopScope: restoredSettings.desktopScope)
+    check(restoredMenu.items.map(\.state) == [.off, .on] && restoredWindow.window!.collectionBehavior == allBehavior,
+          "重新启动后菜单与新窗口沿用保存的范围")
+    desktopMenu.performActionForItem(at: 0)
+    check(restoredSettings.desktopScope == .current && w.collectionBehavior == desktopBehavior &&
+          w.isVisible && w.windowNumber == windowNumber && w.frame == savedFrame && w.isOnActiveSpace,
+          "回到当前桌面不换窗、不移位")
     for _ in 0..<20 {
         c.windowDidBecomeKey(focus)
         precondition(w.level == NoteWindow.desktopLevel, "被动回焦时不应抬升到普通层")
@@ -168,6 +197,9 @@ if CommandLine.arguments.contains("--ui") {
     check(w.isVisible && w.windowNumber == windowNumber && w.frame == savedFrame, "反复被动回焦不切层、不换窗、不移动")
     c.show(edit: true)
     check(w.level == .normal, "主动打开仍可以临时到前台")
+    desktopMenu.performActionForItem(at: 1)
+    desktopMenu.performActionForItem(at: 0)
+    check(w.level == .normal && w.collectionBehavior == desktopBehavior, "切换范围时保留编辑层级")
     c.windowDidResignKey(blur)
     check(w.level == NoteWindow.desktopLevel, "编辑结束后回到桌面层")
     c.show(edit: true)
@@ -186,7 +218,8 @@ if CommandLine.arguments.contains("--ui") {
     try capture("window")
     check(w.firstResponder === editor, "窗口直接编辑")
     check(editor.textLayoutManager != nil, "TextKit 2")
-    let rect = editor.markerRect(editor.rows[2])!
+    check(editor.markerRect(editor.rows[2]) == nil && sample.markdown.contains("[x]"), "已完成事项重开时收起并保留原文")
+    let rect = editor.markerRect(editor.rows[3])!
     check(rect.midY > 40 && rect.midY < 120, "复选框命中坐标")
     let p = editor.convert(NSPoint(x: rect.midX, y: rect.midY), to: nil)
     let click = NSEvent.mouseEvent(with: .leftMouseDown, location: p, modifierFlags: [], timestamp: 0,
@@ -194,10 +227,92 @@ if CommandLine.arguments.contains("--ui") {
     c.windowDidResignKey(blur)
     w.sendEvent(click)
     check(w.level == .normal, "直接点击桌面便签仍抬高层级")
-    check(!sample.markdown.contains("[x]"), "鼠标切换任务")
+    check(editor.rows[3].block.kind == .task(true), "鼠标切换任务")
     waitForLayout()
     editor.undoManager?.undo()
-    check(sample.markdown.contains("[x]"), "撤销勾选")
+    check(editor.rows[3].block.kind == .task(false), "撤销勾选")
+    let progress = w.contentView!.subviews.compactMap { $0 as? NSButton }.first { $0.toolTip == "显示已完成事项" }!
+    progress.performClick(nil)
+    check(editor.completed.expanded && editor.markerRect(editor.rows[2]) != nil, "点击进度展开已完成事项")
+    editor.toggleTask(editor.rows[2])
+    check(editor.completed.hidden.isEmpty && !editor.completed.expanded && !sample.markdown.contains("[x]"),
+          "取消勾选后恢复到待办列表")
+    let fadeSample = Note("- [ ] 同名\n- [ ] 同名\n- [ ] 取消\n- [ ] 保留")
+    let fading = NoteController(note: fadeSample, origin: .zero)
+    fading.show(edit: false)
+    let list = fading.editor
+    let originalY = list.markerRect(list.rows[3])!.minY
+    list.toggleTask(list.rows[0])
+    list.toggleTask(list.rows[2])
+    list.toggleTask(list.rows[2])
+    RunLoop.main.run(until: Date().addingTimeInterval(1.1))
+    list.toggleTask(list.rows[1])
+    list.insertText("🌿\n", replacementRange: NSRange(location: 0, length: 0))
+    let fullMarkdown = fadeSample.markdown
+    RunLoop.main.run(until: Date().addingTimeInterval(1.6))
+    check(list.completed.hidden.isEmpty && list.markerRect(list.rows[1]) != nil, "3 秒内保留已勾选行")
+    RunLoop.main.run(until: Date().addingTimeInterval(0.65))
+    check(list.subviews.contains { $0.alphaValue > 0.1 && $0.alphaValue < 0.9 }, "3 秒后整行渐隐")
+    RunLoop.main.run(until: Date().addingTimeInterval(0.6))
+    check(list.completed.hidden == [list.rows[1].range.location], "同名待办各自计时，插入新行不影响原计时")
+    RunLoop.main.run(until: Date().addingTimeInterval(1.15))
+    check(list.completed.hidden == [list.rows[1].range.location, list.rows[2].range.location] &&
+          list.markerRect(list.rows[3]) != nil && list.markerRect(list.rows[4])!.minY < originalY,
+          "取消勾选后不会被隐藏，收起后自动补位")
+    check(fadeSample.markdown == fullMarkdown && list.string == fullMarkdown, "淡出不改写正文")
+    check(!list.shouldChangeText(in: NSRange(location: 0, length: list.string.utf16.count), replacementString: "") &&
+          list.completed.expanded && list.string == fullMarkdown, "跨过隐藏行的删除先展开确认，避免误删")
+    list.toggleCompleted()
+    list.toggleTask(list.rows[1])
+    check(!list.completed.hidden.contains(list.rows[1].range.location) && list.rows[1].block.kind == .task(false),
+          "小组件取消勾选能恢复隐藏的事项")
+    fading.window?.orderOut(nil)
+
+    // Exercise the actual text pixels, even when TextKit lays out every paragraph.
+    let wrapped = Note("保留这一行\n- [ ] 写完 **长文** 和 `code` 🌿，这条待办会自动换行，末尾还有一些文字")
+    let preview = NoteController(note: wrapped, origin: .zero)
+    preview.show(edit: false)
+    let body = preview.editor
+    body.textContentStorage?.delegate = nil
+    body.setSelectedRange(NSRange(location: 0, length: 0))
+    let box = body.markerRect(body.rows[1])!
+    let point = body.convert(NSPoint(x: box.midX, y: box.midY), to: nil)
+    body.mouseDown(with: NSEvent.mouseEvent(with: .leftMouseDown, location: point, modifierFlags: [],
+        timestamp: 0, windowNumber: preview.window!.windowNumber, context: nil, eventNumber: 2,
+        clickCount: 1, pressure: 1)!)
+    func bodyContrast() -> CGFloat {
+        let view = preview.window!.contentView!
+        view.layoutSubtreeIfNeeded()
+        preview.window!.displayIfNeeded()
+        // Skip the checkbox and measure the text against the blank left margin.
+        let area = view.convert(NSRect(x: 39, y: box.minY - 2, width: 285, height: 70), from: body)
+        let image = view.bitmapImageRepForCachingDisplay(in: area)!
+        view.cacheDisplay(in: area, to: image)
+        let background = image.colorAt(x: 0, y: 0)!.brightnessComponent
+        var contrast: CGFloat = 0
+        for y in stride(from: 0, to: image.pixelsHigh, by: 2) {
+            for x in stride(from: 0, to: image.pixelsWide, by: 2) {
+                contrast += abs(image.colorAt(x: x, y: y)!.brightnessComponent - background)
+            }
+        }
+        return contrast
+    }
+    let beforeFade = bodyContrast()
+    check(beforeFade > 10 && wrapped.markdown.contains("[x]"), "点击末项后保留换行正文")
+    RunLoop.main.run(until: Date().addingTimeInterval(3.35))
+    let duringFade = bodyContrast()
+    check(duringFade > 0 && duringFade < beforeFade * 0.95, "正文自身的可见像素逐渐变淡")
+    RunLoop.main.run(until: Date().addingTimeInterval(0.65))
+    check(bodyContrast() < 1, "即使系统仍排版已完成段落，正文、表情和行内样式也完全消失")
+    body.toggleCompleted()
+    check(bodyContrast() > 10, "展开后完整显示已完成正文")
+    preview.window?.orderOut(nil)
+
+    let finished = NoteController(note: Note("- [x] 完成"), origin: .zero)
+    let empty = finished.editor
+    empty.insertText("新", replacementRange: empty.selectedRange())
+    empty.insertText("内容", replacementRange: empty.selectedRange())
+    check(empty.string == "- [x] 完成\n新内容", "全部完成后继续输入不会覆盖已完成事项")
     editor.selectAll(nil)
     editor.insertText("[] 你好🌿", replacementRange: editor.selectedRange())
     editor.insertNewline(nil)
@@ -250,8 +365,11 @@ if CommandLine.arguments.contains("--ui") {
     check(w.level == .floating, "置顶")
     c.windowDidBecomeKey(focus)
     c.windowDidResignKey(blur)
+    check(w.level == .floating && w.collectionBehavior == desktopBehavior, "置顶也遵守仅当前桌面")
+    desktopMenu.performActionForItem(at: 1)
     check(w.level == .floating && w.collectionBehavior == [.canJoinAllSpaces, .stationary, .ignoresCycle],
-          "置顶便签保持原有空间策略")
+          "所有桌面下置顶保持原有空间策略")
+    desktopMenu.performActionForItem(at: 0)
     w.setFrame(NSRect(x: 220, y: 240, width: 312, height: 222), display: true)
     waitForLayout()
     check(NSRectFromString(sample.frame) == w.frame, "重设尺寸和位置")
@@ -277,7 +395,7 @@ if CommandLine.arguments.contains("--ui") {
     check(reopened.window!.level == .floating, "置顶模式重新载入")
     c.pin()
     check(!sample.pinned && w.level == NoteWindow.desktopLevel, "取消置顶回桌面")
-    check(w.collectionBehavior == desktopBehavior, "取消置顶后恢复全屏过渡策略")
+    check(w.collectionBehavior == desktopBehavior, "取消置顶后仍只属于当前桌面")
     try db.write([sample])
     let desk = NoteController(note: try db.read()!.first!, origin: .zero)
     check(desk.window!.level == NoteWindow.desktopLevel, "贴在桌面模式重新载入")

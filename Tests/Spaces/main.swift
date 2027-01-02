@@ -49,13 +49,13 @@ if helper {
 }
 
 let screen = NSScreen.main!.visibleFrame
-let old = NoteController(note: Note("# 对照\n原空间设置"), origin: .init(x: screen.midX - 365, y: screen.midY - 150))
-let new = NoteController(note: Note("# 对照\n新空间设置"), origin: .init(x: screen.midX + 10, y: screen.midY - 150))
-old.window!.collectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
-old.window!.animationBehavior = .default
-old.show(edit: false)
-new.show(edit: false)
-defer { old.window?.orderOut(nil); new.window?.orderOut(nil) }
+let all = NoteController(note: Note("# 对照\n在所有桌面显示"),
+                         origin: .init(x: screen.midX - 365, y: screen.midY - 150), desktopScope: .all)
+let current = NoteController(note: Note("# 对照\n仅在当前桌面显示"),
+                             origin: .init(x: screen.midX + 10, y: screen.midY - 150))
+all.show(edit: false)
+current.show(edit: false)
+defer { all.window?.orderOut(nil); current.window?.orderOut(nil) }
 let start = Date()
 var spaceChanges = 0
 let workspace = NSWorkspace.shared.notificationCenter
@@ -69,7 +69,7 @@ process.arguments = ["--companion"]
 var previous = ""
 var inactive = [0, 0]
 var samples = 0
-let windows = [old.window!, new.window!]
+let windows = [all.window!, current.window!]
 let id = windows[1].windowNumber
 var stable = true
 func sample() {
@@ -78,7 +78,7 @@ func sample() {
         let active = w.isOnActiveSpace
         if !active { inactive[i] += 1 }
         if i == 1 && (w.windowNumber != id || !w.isVisible || w.level != NoteWindow.desktopLevel) { stable = false }
-        return "\(i == 0 ? "original" : "updated"):onSpace=\(active),uncovered=\(w.occlusionState.contains(.visible))"
+        return "\(i == 0 ? "all" : "current"):onSpace=\(active),uncovered=\(w.occlusionState.contains(.visible))"
     }.joined(separator: "  ")
     if state != previous {
         print(String(format: "%.3fs", Date().timeIntervalSince(start)), state)
@@ -100,4 +100,5 @@ while Date().timeIntervalSince(start) < 12 {
     sample()
 }
 print("spaceChanges=\(spaceChanges) samples=\(samples) offSpace=\(inactive) levelAndWindowStable=\(stable)")
-if process.isRunning || process.terminationStatus != 0 || spaceChanges < 2 || !stable { exit(1) }
+if process.isRunning || process.terminationStatus != 0 || spaceChanges < 2 || !stable ||
+    inactive[0] != 0 || inactive[1] == 0 || !windows[1].isOnActiveSpace { exit(1) }

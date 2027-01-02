@@ -9,6 +9,17 @@ protocol LoginService {
 
 extension SMAppService: LoginService {}
 
+enum DesktopScope: String, CaseIterable {
+    case current, all
+
+    var title: String {
+        switch self {
+        case .current: return "仅在当前桌面显示"
+        case .all: return "在所有桌面显示"
+        }
+    }
+}
+
 /// The system owns login status. Defaults only record whether we have offered
 /// the initial registration, so a later opt-out in System Settings is respected.
 final class LaunchSettings: NSObject {
@@ -18,6 +29,8 @@ final class LaunchSettings: NSObject {
     private let initializedKey = "loginItemInitialized"
     private let restoreKey = "restoreDesktopNotes"
     private let shortcutOffKey = "disableQuickNote"
+    private let scopeKey = "desktopScope"
+    var onDesktopScopeChange: ((DesktopScope) -> Void)?
 
     init(quick: QuickNote, defaults: UserDefaults = .standard, service: LoginService = SMAppService.mainApp) {
         self.quick = quick
@@ -29,6 +42,27 @@ final class LaunchSettings: NSObject {
 
     var restoreNotes: Bool { defaults.bool(forKey: restoreKey) }
     var shortcutRequested: Bool { !defaults.bool(forKey: shortcutOffKey) }
+    var desktopScope: DesktopScope {
+        defaults.string(forKey: scopeKey).flatMap(DesktopScope.init(rawValue:)) ?? .current
+    }
+
+    func appendDesktopItems(to menu: NSMenu) {
+        for scope in DesktopScope.allCases {
+            let item = menu.addItem(withTitle: scope.title, action: #selector(selectDesktopScope(_:)), keyEquivalent: "")
+            item.target = self
+            item.representedObject = scope
+            item.state = scope == desktopScope ? .on : .off
+        }
+    }
+
+    @objc private func selectDesktopScope(_ sender: NSMenuItem) {
+        guard let scope = sender.representedObject as? DesktopScope, scope != desktopScope else { return }
+        defaults.set(scope.rawValue, forKey: scopeKey)
+        for item in sender.menu?.items ?? [] where item.representedObject is DesktopScope {
+            item.state = item === sender ? .on : .off
+        }
+        onDesktopScopeChange?(scope)
+    }
 
     func shouldRestore(_ note: Note) -> Bool {
         restoreNotes && !note.hidden && note.archived != true

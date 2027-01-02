@@ -31,6 +31,9 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let menu = NSMenu()
         menu.delegate = self
         status?.menu = menu
+        settings.onDesktopScopeChange = { [weak self] scope in
+            self?.controllers.forEach { $0.desktopScope = scope }
+        }
         do {
             if let notes = try notebook.read() {
                 for note in notes { add(note, focus: false, restoring: true) }
@@ -100,7 +103,7 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
                 }
             }
         }
-        let c = NoteController(note: note, origin: origin)
+        let c = NoteController(note: note, origin: origin, desktopScope: settings.desktopScope)
         controllers.append(c)
         c.onEdit = { [weak self] in self?.scheduleSave() }
         c.onNew = { [weak self] in self?.newNote() }
@@ -267,6 +270,8 @@ final class AppDelegate: NSObject, NSApplicationDelegate, NSMenuDelegate {
             menu.addItem(withTitle: "显示全部便签", action: #selector(showAll), keyEquivalent: "").target = self
             menu.addItem(withTitle: "隐藏全部便签", action: #selector(hideAll), keyEquivalent: "").target = self
         }
+        menu.addItem(.separator())
+        settings.appendDesktopItems(to: menu)
         menu.addItem(.separator())
         settings.appendItems(to: menu)
         menu.addItem(.separator())

@@ -6,8 +6,8 @@
 <key>CFBundleIdentifier</key><string>local.desknote.mac</string>
 <key>CFBundleExecutable</key><string>DeskNote</string>
 <key>CFBundlePackageType</key><string>APPL</string>
-<key>CFBundleShortVersionString</key><string>0.2.2</string>
-<key>CFBundleVersion</key><string>5</string>
+<key>CFBundleShortVersionString</key><string>0.2.5</string>
+<key>CFBundleVersion</key><string>8</string>
 <key>CFBundleURLTypes</key><array><dict>
 <key>CFBundleURLName</key><string>local.desknote.mac.link</string>
 <key>CFBundleURLSchemes</key><array><string>desknote</string></array>

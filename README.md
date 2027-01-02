@@ -6,7 +6,7 @@
   <strong>macOS 14+</strong>　·　Swift 原生　·　Markdown　·　离线可用
 </p>
 <p align="center">
-  <a href="https://kairenchen123.github.io/DeskNote-for-Mac/"><strong>访问官网 · 试用便签</strong></a>　 ·　 <a href="https://github.com/kairenchen123/DeskNote-for-Mac/releases/latest/download/DeskNote.dmg"><strong>↓ 下载 DeskNote.dmg</strong></a>　 ·　 <a href="https://github.com/kairenchen123/DeskNote-for-Mac/releases/latest">版本说明与校验值</a>
+  <a href="https://kairenchen123.github.io/DeskNote-for-Mac/"><strong>访问官网 · 试用便签</strong></a>　 ·　 <a href="https://github.com/kairenchen123/DeskNote-for-Mac/releases/download/v0.2.5/DeskNote.dmg"><strong>↓ 下载 DeskNote v0.2.5</strong></a>　 ·　 <a href="https://github.com/kairenchen123/DeskNote-for-Mac/releases/tag/v0.2.5">版本说明与校验值</a>
 </p>
 <p align="center">
   <a href="#install">安装指南</a>　 /　 <a href="#start">从源码构建</a>　 /　 <a href="#write">写第一张便签</a>　 /　 <a href="#widget">桌面小组件</a>　 /　 <a href="Docs/Guide.md">使用手册</a>　 /　 <a href="Docs/Development.md">开发指南</a>
@@ -22,11 +22,16 @@ DeskNote 是一款常驻 Mac 菜单栏的便签应用。点一下便签就能写
 | :-- | :-- | :-- |
 | 把购物清单留在桌角。打开其他窗口时，它安静地待在后面。 | 点一下图钉，让采访提纲或参考资料留在手边，边看边写。 | 用完就归档。想找回那句话，按 `⌘ F` 搜标题或正文。 |
 
+### [v0.2.5 更新](https://github.com/kairenchen123/DeskNote-for-Mac/releases/tag/v0.2.5)
+
+- **做完一件，清单就短一行。** 勾选 3 秒后，复选框和整条文字一起淡出，后面的待办自动上移。点右下角的进度就能找回已完成事项。
+- **选择便签出现在哪个桌面。** 默认仅在当前桌面显示，减少从全屏应用切回时的闪烁。需要跨桌面查看时，在菜单栏选择「在所有桌面显示」。
+
 <a id="install"></a>
 
 ## 安装到 Mac
 
-**[下载最新版 DeskNote.dmg](https://github.com/kairenchen123/DeskNote-for-Mac/releases/latest/download/DeskNote.dmg)** · macOS 14 及以上 · Apple 芯片与 Intel 通用
+**[下载 DeskNote.dmg · v0.2.5](https://github.com/kairenchen123/DeskNote-for-Mac/releases/download/v0.2.5/DeskNote.dmg)** · macOS 14 及以上 · Apple 芯片与 Intel 通用
 
 1. 打开下载的 `DeskNote.dmg`，把 **DeskNote** 拖到 **Applications（应用程序）**。升级前先退出旧版。
 2. 推出磁盘映像，从「应用程序」打开 DeskNote。屏幕右上角的便签图标就是菜单入口。
@@ -41,7 +46,7 @@ DeskNote 是一款常驻 Mac 菜单栏的便签应用。点一下便签就能写
 <details>
 <summary>如何核对安装包的 SHA-256？</summary>
 
-从[同一版本的发布页](https://github.com/kairenchen123/DeskNote-for-Mac/releases/latest)下载 `DeskNote.dmg.sha256`，将它与 `DeskNote.dmg` 放在同一目录。在该目录打开终端执行以下命令。
+下载 [DeskNote.dmg.sha256](https://github.com/kairenchen123/DeskNote-for-Mac/releases/download/v0.2.5/DeskNote.dmg.sha256)，将它与 `DeskNote.dmg` 放在同一目录。在该目录打开终端执行以下命令。
 
 ```sh
 shasum -a 256 -c DeskNote.dmg.sha256

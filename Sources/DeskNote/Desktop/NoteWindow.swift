@@ -6,15 +6,22 @@ final class NoteWindow: NSWindow {
     override var canBecomeKey: Bool { true }
     override var canBecomeMain: Bool { true }
 
-    // Only change Space membership when the user changes the note's mode.
-    // Keep desktop notes underneath full-screen apps, including during a swipe.
-    func applyPlacement(pinned: Bool) {
-        var behavior: NSWindow.CollectionBehavior = [.canJoinAllSpaces, .stationary, .ignoresCycle]
-        if !pinned {
-            behavior.formUnion([.fullScreenAuxiliary, .canJoinAllApplications])
-            if level != Self.desktopLevel { level = Self.desktopLevel }
+    func applyDesktopScope(_ scope: DesktopScope, pinned: Bool) {
+        var behavior: NSWindow.CollectionBehavior = [.ignoresCycle]
+        switch scope {
+        case .current:
+            // Participate in the owning Space's transition, even at desktop or floating level.
+            behavior.insert(.managed)
+        case .all:
+            behavior.formUnion([.canJoinAllSpaces, .stationary])
+            if !pinned { behavior.formUnion([.fullScreenAuxiliary, .canJoinAllApplications]) }
         }
         if collectionBehavior != behavior { collectionBehavior = behavior }
+    }
+
+    func applyPlacement(pinned: Bool, scope: DesktopScope) {
+        if !pinned && level != Self.desktopLevel { level = Self.desktopLevel }
+        applyDesktopScope(scope, pinned: pinned)
         if pinned && level != .floating { level = .floating }
     }
 
@@ -110,12 +117,18 @@ private final class ResizeHandle: NSView {
 
 final class NoteController: NSWindowController, NSWindowDelegate {
     let note: Note
+    var desktopScope: DesktopScope {
+        didSet {
+            guard oldValue != desktopScope else { return }
+            (window as? NoteWindow)?.applyDesktopScope(desktopScope, pinned: note.pinned)
+        }
+    }
     let editor = Editor(usingTextLayoutManager: true)
     private let sheet = Sheet()
     private let grip = Grip()
     private let handle = ResizeHandle()
     private let scroll = NSScrollView()
-    private let progress = NSTextField(labelWithString: "")
+    private let progress = NSButton()
     private let top = NSStackView()
     private let bottom = NSStackView()
     private var pinButton = NSButton()
@@ -129,8 +142,9 @@ final class NoteController: NSWindowController, NSWindowDelegate {
     var onWidget: (() -> Void)?
     var onDelete: (() -> Void)?
 
-    init(note: Note, origin: NSPoint) {
+    init(note: Note, origin: NSPoint, desktopScope: DesktopScope = .current) {
         self.note = note
+        self.desktopScope = desktopScope
         let w = NoteWindow(contentRect: NSRect(origin: origin, size: NSSize(width: 354, height: 310)),
                            styleMask: [.borderless, .resizable], backing: .buffered, defer: false)
         super.init(window: w)
@@ -144,7 +158,7 @@ final class NoteController: NSWindowController, NSWindowDelegate {
         w.minSize = NSSize(width: 255, height: 175)
         w.animationBehavior = .none
         w.hidesOnDeactivate = false
-        w.applyPlacement(pinned: note.pinned)
+        w.applyPlacement(pinned: note.pinned, scope: desktopScope)
         if !note.frame.isEmpty {
             let rect = NSRectFromString(note.frame)
             if rect.width >= w.minSize.width, rect.height >= w.minSize.height {
@@ -166,6 +180,11 @@ final class NoteController: NSWindowController, NSWindowDelegate {
         bottom.addArrangedSubview(button("paintpalette", "更换纸张颜色", #selector(colors(_:))))
         let plus = button("plus", "新建便签  ⌘N", #selector(newNote))
         progress.font = NSFont.monospacedDigitSystemFont(ofSize: 12, weight: .medium)
+        progress.isBordered = false
+        progress.bezelStyle = .regularSquare
+        progress.imagePosition = .imageTrailing
+        progress.target = self
+        progress.action = #selector(toggleCompleted)
         scroll.drawsBackground = false
         scroll.hasVerticalScroller = true
         scroll.autohidesScrollers = true
@@ -204,8 +223,15 @@ final class NoteController: NSWindowController, NSWindowDelegate {
         scroll.documentView = editor
         editor.changed = { [weak self] text, done, count in
             guard let self else { return }
-            self.progress.stringValue = count > 0 ? "\(done) / \(count)" : ""
-            self.progress.setAccessibilityLabel("已完成 \(done) 项，共 \(count) 项")
+            let expanded = self.editor.completed.expanded
+            let action = expanded ? "收起已完成事项" : "显示已完成事项"
+            self.progress.title = count > 0 ? "\(done) / \(count)" : ""
+            self.progress.isHidden = count == 0
+            self.progress.isEnabled = done > 0
+            self.progress.image = done > 0 ? NSImage(systemSymbolName: expanded ? "chevron.up" : "chevron.down",
+                                                     accessibilityDescription: nil) : nil
+            self.progress.toolTip = done > 0 ? action : nil
+            self.progress.setAccessibilityLabel("已完成 \(done) 项，共 \(count) 项" + (done > 0 ? "，\(action)" : ""))
             if self.note.markdown != text {
                 self.note.markdown = text
                 self.window?.title = self.note.name
@@ -268,7 +294,7 @@ final class NoteController: NSWindowController, NSWindowDelegate {
         editor.paper = paper
         editor.style()
         for b in buttons { b.contentTintColor = paper.secondary }
-        progress.textColor = paper.accent
+        progress.contentTintColor = paper.accent
         grip.tint = paper.ink
         handle.tint = paper.ink
         grip.needsDisplay = true
@@ -302,6 +328,7 @@ final class NoteController: NSWindowController, NSWindowDelegate {
     @objc private func heading() { editor.format("# ") }
     @objc private func bullet() { editor.format("- ") }
     @objc private func task() { editor.format("- [ ] ") }
+    @objc private func toggleCompleted() { editor.toggleCompleted() }
     @objc private func newNote() { onNew?() }
     @objc private func archiveNote() { onArchive?() }
     @objc private func exportNote() { MarkdownFile.export(note) }
@@ -314,7 +341,7 @@ final class NoteController: NSWindowController, NSWindowDelegate {
 
     private func setPinned(_ pinned: Bool) {
         note.pinned = pinned
-        (window as? NoteWindow)?.applyPlacement(pinned: pinned)
+        (window as? NoteWindow)?.applyPlacement(pinned: pinned, scope: desktopScope)
         updatePinButton()
         updateChrome()
         onEdit?()

@@ -74,7 +74,7 @@ pluginkit -m -A -D -vv -i local.desknote.mac.widget
 
 ## 更新官网
 
-[官网](https://kairenchen123.github.io/DeskNote-for-Mac/)的 HTML、CSS、JavaScript 和插画都在 `Website/`。直接打开 `Website/index.html` 可以离线预览。资源使用相对路径，无需安装依赖。发布新版应用时，记得更新页面中的版本号和对应的版本说明链接。下载入口会跟随最新的 Release。
+[官网](https://kairenchen123.github.io/DeskNote-for-Mac/)的 HTML、CSS、JavaScript 和插画都在 `Website/`。直接打开 `Website/index.html` 可以离线预览。资源使用相对路径，无需安装依赖。发布新版应用时，同步更新 README 和官网中的版本号、DMG 直链、版本说明及校验文件链接，确保它们指向同一版本。
 
 在 `main` 提交网页修改后，从仓库根目录执行以下命令，同步静态文件到 GitHub Pages 的 `gh-pages` 分支。请保留 `.nojekyll`。
 
